@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>ANOVA</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="chapter10_files/libs/clipboard/clipboard.min.js"></script>
+<script src="chapter10_files/libs/quarto-html/quarto.js"></script>
+<script src="chapter10_files/libs/quarto-html/popper.min.js"></script>
+<script src="chapter10_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="chapter10_files/libs/quarto-html/anchor.min.js"></script>
+<link href="chapter10_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="chapter10_files/libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="chapter10_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="chapter10_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="chapter10_files/libs/bootstrap/bootstrap-1bc8a17f135ab3d594c857e9f48e611b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#motivating-example-tomatoes" id="toc-motivating-example-tomatoes" class="nav-link active" data-scroll-target="#motivating-example-tomatoes">Motivating Example: Tomatoes</a></li>
+  <li><a href="#tomatoes-example" id="toc-tomatoes-example" class="nav-link" data-scroll-target="#tomatoes-example">Tomatoes example</a>
+  <ul class="collapse">
+  <li><a href="#the-comparison-of-means" id="toc-the-comparison-of-means" class="nav-link" data-scroll-target="#the-comparison-of-means">The Comparison of Means</a>
+  <ul class="collapse">
+  <li><a href="#mean-squares-between-groups-msb" id="toc-mean-squares-between-groups-msb" class="nav-link" data-scroll-target="#mean-squares-between-groups-msb">Mean Squares Between Groups (MSB)</a></li>
+  <li><a href="#mean-squares-within-groups-msw" id="toc-mean-squares-within-groups-msw" class="nav-link" data-scroll-target="#mean-squares-within-groups-msw">Mean Squares Within Groups (MSW)</a></li>
+  <li><a href="#test-statistic" id="toc-test-statistic" class="nav-link" data-scroll-target="#test-statistic">Test Statistic</a></li>
+  <li><a href="#the-hypothesis-testing-procedure" id="toc-the-hypothesis-testing-procedure" class="nav-link" data-scroll-target="#the-hypothesis-testing-procedure">The hypothesis testing procedure</a></li>
+  </ul></li>
+  <li><a href="#anova-table" id="toc-anova-table" class="nav-link" data-scroll-target="#anova-table">ANOVA Table</a></li>
+  <li><a href="#anova-approach-in-linear-regression" id="toc-anova-approach-in-linear-regression" class="nav-link" data-scroll-target="#anova-approach-in-linear-regression">ANOVA Approach in Linear Regression</a>
+  <ul class="collapse">
+  <li><a href="#anova-table-for-testing-beta_1-0" id="toc-anova-table-for-testing-beta_1-0" class="nav-link" data-scroll-target="#anova-table-for-testing-beta_1-0">ANOVA table for testing <span class="math inline">\(\beta_1 = 0\)</span></a></li>
+  </ul></li>
+  <li><a href="#multiple-comparison-procedure" id="toc-multiple-comparison-procedure" class="nav-link" data-scroll-target="#multiple-comparison-procedure">Multiple Comparison Procedure</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">ANOVA</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>ANOVA (Analysis of Variance) deals with comparing means of different populations. The term was introduced by Sir Ronald Fisher in 1918.</p>
+<section id="motivating-example-tomatoes" class="level2">
+<h2 class="anchored" data-anchor-id="motivating-example-tomatoes">Motivating Example: Tomatoes</h2>
+<blockquote class="blockquote">
+<p>Example: Tomatoes Mark, a gardener from Isle of Wight, is growing cherry tomatoes in three greenhouses. In each greenhouse, Mark chooses four tomato plants at random and keeps records of the total mass of tomatoes produced by each plant. The data (mass in kg) is summarised below:</p>
+</blockquote>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Greenhouse</th>
+<th style="text-align: center;">Mass (kg)</th>
+<th style="text-align: center;"></th>
+<th style="text-align: center;"></th>
+<th style="text-align: center;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">Greenhouse 1</td>
+<td style="text-align: center;">1.42</td>
+<td style="text-align: center;">1.64</td>
+<td style="text-align: center;">1.81</td>
+<td style="text-align: center;">1.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Greenhouse 2</td>
+<td style="text-align: center;">1.85</td>
+<td style="text-align: center;">1.74</td>
+<td style="text-align: center;">2.23</td>
+<td style="text-align: center;">2.18</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">Greenhouse 3</td>
+<td style="text-align: center;">1.75</td>
+<td style="text-align: center;">1.31</td>
+<td style="text-align: center;">1.95</td>
+<td style="text-align: center;">1.59</td>
+</tr>
+</tbody>
+</table>
+<p>Suppose we want to test if there is any difference in the mean mass of tomatoes per plant for the three greenhouses.</p>
+</section>
+<section id="tomatoes-example" class="level1">
+<h1>Tomatoes example</h1>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>tomatoes_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Greenhouse =</span> <span class="fu">c</span>(<span class="st">"Greenhouse 1"</span>, <span class="st">"Greenhouse 1"</span>,<span class="st">"Greenhouse 1"</span>,<span class="st">"Greenhouse 1"</span>,<span class="st">"Greenhouse 2"</span>,<span class="st">"Greenhouse 2"</span>,<span class="st">"Greenhouse 2"</span>,<span class="st">"Greenhouse 2"</span>, <span class="st">"Greenhouse 3"</span>, <span class="st">"Greenhouse 3"</span>,<span class="st">"Greenhouse 3"</span>,<span class="st">"Greenhouse 3"</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">mass =</span> <span class="fu">c</span>(<span class="fl">1.42</span>, <span class="fl">1.64</span>, <span class="fl">1.81</span>, <span class="fl">1.53</span>, <span class="fl">1.85</span>, <span class="fl">1.74</span>, <span class="fl">2.23</span>, <span class="fl">2.18</span>, <span class="fl">1.75</span>, <span class="fl">1.31</span>, <span class="fl">1.95</span>, <span class="fl">1.59</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Draw a boxplot of these data</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(tomatoes_df, <span class="fu">aes</span>(Greenhouse, mass)) <span class="sc">+</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"tomato"</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Box Plot of Tomato Mass"</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"mass (kg)"</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  ) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Figures/tomato_box.png" class="img-fluid figure-img"></p>
+<figcaption>Box Plot of Tomato Mass by Greenhouse</figcaption>
+</figure>
+</div>
+<p>The plot suggests that there may be differences between the greenhouses.</p>
+<p>Based on our work on hypothesis tests, we might consider carrying out pairwise tests at 5% significance level for each pair of means.</p>
+<ul>
+<li>The probability to accept <span class="math inline">\(\mu_1 = \mu_2\)</span> is 0.95.</li>
+<li>The probability to accept <span class="math inline">\(\mu_2 = \mu_3\)</span> is 0.95.</li>
+</ul>
+<p>Hence, the probability to accept both is <span class="math inline">\(0.95 \times 0.95 \approx 0.90\)</span>, and the overall significance level is at least <span class="math inline">\(10\%\)</span>.</p>
+<p>This shows that there is a need for a sensible method to test equality of means from several different populations. The standard method is based on ANOVA. We consider just <em>one-way ANOVA</em> here, which analyses only one variable (or factor).</p>
+<p>Suppose the data are sampled from <span class="math inline">\(k\)</span> different populations and <span class="math display">\[
+Y_{ij} = \mu_i + \epsilon_{ij} \ \ j = 1,2,...,n_i, \ i = 1,2,....,k\ \mbox{and} \ n = n_1 + ... + n_k,
+\]</span> where</p>
+<ul>
+<li><span class="math inline">\(Y_{ij}\)</span> is the <span class="math inline">\(j\)</span>-th observation from the <span class="math inline">\(i\)</span>-th population,</li>
+<li><span class="math inline">\(\mu_i\)</span> denotes the mean of the <span class="math inline">\(i\)</span>-th population,</li>
+<li><span class="math inline">\(\epsilon_{ij} = Y_{ij} - \mu_i\)</span> denotes the random difference between the two and we make the assumption that the <span class="math inline">\(\epsilon_{ij}\)</span> are i.i.d., <span class="math inline">\(\epsilon_{ij} \sim N(0, \sigma^2)\)</span>.</li>
+</ul>
+<p>The ANOVA test is based on calculating two estimates for the variance <span class="math inline">\(\sigma^2\)</span>.</p>
+<ul>
+<li><p><em>Variance between samples (also called mean square between samples or MSB)</em> gives an estimate of <span class="math inline">\(\sigma^2\)</span> based on the variation between the means of samples taken from different populations. The MSB is small if the means of different samples are equal, and large if the means are not equal.</p></li>
+<li><p><em>Variance within samples (mean square within samples (MSW) or MSE)</em> gives an estimate of <span class="math inline">\(\sigma^2\)</span> based on variations within the data of different samples.</p></li>
+</ul>
+<section id="the-comparison-of-means" class="level2">
+<h2 class="anchored" data-anchor-id="the-comparison-of-means">The Comparison of Means</h2>
+<p>The null hypothesis is the hypothesis of equality of <span class="math inline">\(k\)</span> means <span class="math display">\[
+H_0: \ \ \mu_1 = \mu_2 = ... = \mu_k
+\]</span> with the alternative hypothesis <span class="math display">\[
+H_1:\ \ \mu_i \neq \mu_j, \ \mbox{for some $i$ and $j$}
+\]</span> Notation:</p>
+<ul>
+<li><span class="math inline">\(Y_{ij}\)</span> denotes <span class="math inline">\(j\)</span>th observations from the <span class="math inline">\(i\)</span>th sample, <span class="math inline">\(j = 1,2,...,n_i, \ i = 1,2,...,k\)</span> and <span class="math inline">\(n = n_1 + ... + n_k\)</span></li>
+<li><span class="math inline">\(Y_i = \sum^{n_i}_{j = 1}Y_{ij}\)</span> is the total of all observations in the <span class="math inline">\(i\)</span>th sample, <span class="math inline">\(i = 1,2,...,k\)</span></li>
+<li><span class="math inline">\(\bar{Y_i} = \frac{Y_i}{n_i}\)</span> is the mean of all observations in <span class="math inline">\(i\)</span>th sample, <span class="math inline">\(Y = \sum^k_{i=1}Y_i\)</span> is total of all observations,</li>
+<li><span class="math inline">\(\bar{Y} = \frac{Y}{n}\)</span> is the overall mean (grand mean).</li>
+</ul>
+<p>Upper case letters denote random variables and lower case letters denote their observed values. A measure of total variability in a set of data is given by the sum of squared differences of the observations from their overall (grand) mean or the SST (total sum of squares). <span class="math display">\[
+\text{SST} = \sum^k_{i=1}\sum^{n_i}_{j=1}(Y_{ij} -\bar{Y})^2
+\]</span> The total variation can be split into two parts as SST = SSW + SSB, where <span class="math display">\[
+SSW = \sum^k_{i=1}\sum^{n_i}_{j=1}(Y_{ij} -\bar{Y_i})^2, \qquad \mbox{(variation within groups)}
+\]</span> and <span class="math display">\[
+SSB = \sum^k_{i=1}n_i(\bar{Y}_i -\bar{Y})^2, \qquad \mbox{(variation between groups)}
+\]</span> In some textbooks, <span class="math inline">\(SSW\)</span> is written as <span class="math inline">\(SSE\)</span> (Sum of Squared Error).</p>
+<section id="mean-squares-between-groups-msb" class="level3">
+<h3 class="anchored" data-anchor-id="mean-squares-between-groups-msb">Mean Squares Between Groups (MSB)</h3>
+<p><span class="math display">\[
+MSB = \frac{SSB}{k-1}
+\]</span> where <span class="math inline">\(k - 1\)</span> is the number of degree of freedom for the between groups estimate of variance. The variance between samples, MSB, is an estimator of <span class="math inline">\(\sigma^2\)</span> based on the variation among the means of samples taken from different populations. If <span class="math inline">\(H_0\)</span> is false, MSB is big.</p>
+</section>
+<section id="mean-squares-within-groups-msw" class="level3">
+<h3 class="anchored" data-anchor-id="mean-squares-within-groups-msw">Mean Squares Within Groups (MSW)</h3>
+<p><span class="math display">\[
+MSW = \frac{SSW}{n-k}
+\]</span> where <span class="math inline">\(n - k\)</span> is the number of degree of freedom for the within groups estimate of variance.</p>
+<p>The variance within samples, MSW, is an estimator of <span class="math inline">\(\sigma^2\)</span> based on the variation within the data of different samples. It is not affected by the truth of <span class="math inline">\(H_0\)</span>.</p>
+</section>
+<section id="test-statistic" class="level3">
+<h3 class="anchored" data-anchor-id="test-statistic">Test Statistic</h3>
+<p>The test statistic that is used to test for equal means is the F-statistic <span class="math display">\[
+F = \frac{MSB}{MSW} \sim F(k-1, n-k).
+\]</span> Big values of <span class="math inline">\(F\)</span> suggests that the means are not equal.</p>
+</section>
+<section id="the-hypothesis-testing-procedure" class="level3">
+<h3 class="anchored" data-anchor-id="the-hypothesis-testing-procedure">The hypothesis testing procedure</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Source of Variation</th>
+<th style="text-align: center;">d.f.</th>
+<th style="text-align: center;">Sum of Squares</th>
+<th style="text-align: center;">Mean Square</th>
+<th style="text-align: center;">F value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">Between Groups</td>
+<td style="text-align: center;"><span class="math inline">\(k - 1\)</span></td>
+<td style="text-align: center;">SSB</td>
+<td style="text-align: center;"><span class="math inline">\(MSB = \frac{SSB}{k-1}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(f = \frac{MSB}{MSW}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Within Groups</td>
+<td style="text-align: center;"><span class="math inline">\(n - k\)</span></td>
+<td style="text-align: center;">SSW</td>
+<td style="text-align: center;"><span class="math inline">\(MSW = \frac{SSW}{n-k}\)</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">Total</td>
+<td style="text-align: center;"><span class="math inline">\(n - 1\)</span></td>
+<td style="text-align: center;">SST</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<p>Test the hypothesis at <span class="math inline">\(\alpha\)</span> (for example <span class="math inline">\(0.05\)</span>) level of significance. <span class="math display">\[
+H_0: \mu_1 = \mu_2 = ... = \mu_k
+\]</span> against <span class="math display">\[
+H_1: \mu_i \neq \mu_j, \ \mbox{for some $i$ and $j$}
+\]</span> <em>Determine the critical region:</em> Using the statistical tables find the critical value <span class="math display">\[
+F_{0.05}(k-1, n-k) = f_0,
+\]</span> with <span class="math inline">\(k - 1\)</span> degrees of freedom for numerator and <span class="math inline">\(n - k\)</span> degrees of freedom for denominator.</p>
+<p><em>Calculate observed value:$ <span class="math display">\[
+f = \frac{MSB}{MSW}.
+\]</span> </em>Decision:$</p>
+<ul>
+<li>Critical value approach: If <span class="math inline">\(f &gt; f_0\)</span> reject <span class="math inline">\(H_0\)</span>.</li>
+<li><span class="math inline">\(p\)</span>-value approach: Calculate = P(<span class="math inline">\(F &gt; f\)</span>). If <span class="math inline">\(\texttt{p-value} &lt; \alpha\)</span>, reject <span class="math inline">\(H_0\)</span>.</li>
+</ul>
+</section>
+</section>
+<section id="anova-table" class="level2">
+<h2 class="anchored" data-anchor-id="anova-table">ANOVA Table</h2>
+<p>The results of ANOVA are usually presented in an ANOVA table. We use an example to illustrate the steps of building an ANOVA table by hand, followed by an ANOVA table produced by R.</p>
+<blockquote class="blockquote">
+<h3 id="example-calculus" class="anchored">Example: Calculus</h3>
+<p>The Centre of Mathematical Education at a university would like to test if the basic calculus was being successfully delivered across science faculties: Computer Sciences (CS), Engineering Sciences (EC) and Physical Sciences (PC). <span class="math inline">\(6\)</span> standard Calculus tests were randomly picked from each faculty and the number of questions correctly answered are in the following table. Is there a significant difference between the three faculties in their performance of the calculus tests.</p>
+</blockquote>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Faculties</th>
+<th style="text-align: center;"></th>
+<th style="text-align: center;"></th>
+<th style="text-align: center;"></th>
+<th style="text-align: center;"></th>
+<th style="text-align: center;"></th>
+<th style="text-align: center;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">CS</td>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">17</td>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">12</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">ES</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">13</td>
+<td style="text-align: center;">13</td>
+<td style="text-align: center;">12</td>
+<td style="text-align: center;">13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">PS</td>
+<td style="text-align: center;">17</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">13</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">18</td>
+<td style="text-align: center;">17</td>
+</tr>
+</tbody>
+</table>
+<p>We begin by calculating the means: <span class="math inline">\(\bar{x}_{CS} = 14\)</span>, <span class="math inline">\(\bar{x}_{ES} = 12\)</span>, <span class="math inline">\(\bar{x}_{PS} = 16\)</span> and the overall (grand) mean <span class="math display">\[
+  \bar{x} = (6 \times 14 + 6 \times 12 + 6 \times 16)/18 = 14.
+\]</span></p>
+<p>We then calculate the variation between samples and SSB. The sum of squares between samples is <span class="math display">\[
+  SSB = n_{CS} (\bar{x}_{CS} - \bar{x})^2 + n_{ES} (\bar{x}_{ES} - \bar{x})^2
+      +   n_{PS} (\bar{x}_{PS} - \bar{x})^2
+       = 6 \times 0 + 6 \times 4 + 6 \times 4 = 48.
+\]</span></p>
+<p>Next we calculate the variation within samples and SSW</p>
+<p>For CS: <span class="math display">\[\begin{align*}
+&amp; \sum_{i=1}^6 (x_i - \bar{x}_{CS})^2  \\
+&amp;= (11 -14)^2 + (14-14)^2 + (16-14)^2 + (17-14)^2 + (14-14)^2 + (12-14)^2 \\
+&amp;=  9 + 0 + 4 + 9 +0 + 4  = 26.
+\end{align*}\]</span></p>
+<p>For ES: <span class="math display">\[\begin{align*}
+    &amp; \sum_{i=1}^6 (x_i - \bar{x}_{ES})^2 \\
+    &amp;= (10-12)^2 + (11-12)^2 + (13-12)^2 + (13-12)^2 + (12-12)^2 + (13-12)^2 \\
+    &amp;= 4 + 1 + 1 + 1 + 0 + 1 = 8.
+\end{align*}\]</span></p>
+<p>For PS: <span class="math display">\[\begin{align*}
+    &amp; \sum_{i=1}^6 (x_i - \bar{x}_{PS})^2 \\
+    &amp;= (17-16)^2 + (16-16)^2 + (13-16)^2 + (15-16)^2 + (18-16)^2 + (17-16)^2 \\
+    &amp;= 1+0+9+1+4+1 = 16.\\
+    &amp; \mbox{Thus the sum of squares within samples is}\ SSW = 26 +8+16 = 50.
+\end{align*}\]</span></p>
+<p>Next, we find the ANOVA table</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Source of variation</th>
+<th style="text-align: center;">Sum of Squares</th>
+<th style="text-align: center;">Degree of freedom</th>
+<th style="text-align: center;">Mean Square</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">Between</td>
+<td style="text-align: center;"><span class="math inline">\(48\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(k-1=2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(MSB = SSB/(k-1) = 48/2 = 24\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Within</td>
+<td style="text-align: center;"><span class="math inline">\(50\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(N-k = 18-3 = 15\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(MSW = SSW/(N-k) = 50/15 = 3.33\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">Total</td>
+<td style="text-align: center;">SST = 98</td>
+<td style="text-align: center;"><span class="math inline">\(N-1=17\)</span></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<p>Finally, we caalculate the <span class="math inline">\(F\)</span> statistic and conduct hypothesis test <span class="math display">\[
+  F = \frac{MSB}{MSW} = \frac{24}{10/3} = 7.2.
+\]</span> Hypothesis: <span class="math display">\[\begin{align*}
+    H_0: &amp;&amp; \mu_1 = \mu_2 = \mu_3 \\
+    H_1: &amp;&amp; \mu_i \not= \mu_j \ \ \mbox{for some} \ i, j.
+\end{align*}\]</span><br>
+Significance level: $ = 0.05$.</p>
+<p>Critical value of test statistic <span class="math inline">\(F_\alpha=3.68\)</span> (with <span class="math inline">\(\nu_1 =2\)</span>, <span class="math inline">\(\nu_2 =15\)</span> df)</p>
+<p><span class="math inline">\(F &gt; F_\alpha\)</span>, therefore, reject <span class="math inline">\(H_0\)</span>.</p>
+<p>The R Output:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>calculus_aov <span class="ot">&lt;-</span> <span class="fu">aov</span>(calculus_df<span class="sc">$</span>marks <span class="sc">~</span> <span class="fu">factor</span>(calculus_df<span class="sc">$</span>subject))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(calculus_aov)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Figures/ANOVA_calculus.png" class="img-fluid figure-img"></p>
+<figcaption>R Output for Calculus Example</figcaption>
+</figure>
+</div>
+</section>
+<section id="anova-approach-in-linear-regression" class="level2">
+<h2 class="anchored" data-anchor-id="anova-approach-in-linear-regression">ANOVA Approach in Linear Regression</h2>
+<p>Often the problem of analyzing the quality of estimated line is handled by an <em>analysis of variance</em> approach: a procedure in which the total variation in dependent variable is subdivided into two components: SST = SSR + SSE i.e. <span class="math display">\[
+\sum^n_{i=1}(y_i-\bar{y})^2 = \sum^n_{i=1}(\hat{y}_i-\bar{y})^2 + \sum^n_{i=1}(y_i-\hat{y}_i)^2.
+\]</span> The regression sum of squares, SSR, reflects the amount of variation in the <span class="math inline">\(y\)</span>-values explained by the model, in this case a straight line.</p>
+<p>The second component, the error sum of squares, SSE, reflects variation about the regression line.</p>
+<p>Suppose we are testing <span class="math display">\[\begin{align*}
+  H_0:\ \ &amp; \beta_1 = 0 \\
+  H_1:\ \ &amp; \beta \neq 0.
+\end{align*}\]</span> The <span class="math inline">\(H_0\)</span> says that the variation in <span class="math inline">\(y\)</span> is independent of <span class="math inline">\(x\)</span>. It can be shown that <span class="math inline">\(SSR\)</span> and <span class="math inline">\(SSE/(n - 2)\)</span> are <span class="math inline">\(\chi^2\)</span> variables with <span class="math inline">\(1\)</span> and <span class="math inline">\(n-2\)</span> degrees of freedom, respectively. To test the hypothesis we compute <span class="math display">\[
+f = \frac{SSR/1}{SSE/(n-2)} = \frac{SSR}{s^2}
+\]</span> and reject <span class="math inline">\(H_0\)</span> at the <span class="math inline">\(\alpha\)</span> level of significance when <span class="math inline">\(f &gt; f_\alpha(1, n - 2)\)</span>. The computations are usually summarized in an ANOVA table.</p>
+<section id="anova-table-for-testing-beta_1-0" class="level3">
+<h3 class="anchored" data-anchor-id="anova-table-for-testing-beta_1-0">ANOVA table for testing <span class="math inline">\(\beta_1 = 0\)</span></h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Source of Variation</th>
+<th style="text-align: center;">df</th>
+<th style="text-align: center;">Sum of Squares</th>
+<th style="text-align: center;">Mean Square</th>
+<th style="text-align: center;">Computed F</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">Regression</td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;">SSR</td>
+<td style="text-align: center;">SSR</td>
+<td style="text-align: center;"><span class="math inline">\(SSR/s^2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Error</td>
+<td style="text-align: center;"><span class="math inline">\(n-2\)</span></td>
+<td style="text-align: center;">SSE</td>
+<td style="text-align: center;"><span class="math inline">\(s^2 = \frac{SSE}{n-2}\)</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">Total</td>
+<td style="text-align: center;"><span class="math inline">\(n-1\)</span></td>
+<td style="text-align: center;">SST</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<p>If the computed <span class="math inline">\(f\)</span> value is in the acceptance region, <span class="math inline">\(f&lt; f_{\alpha}(1, n-2)\)</span>, we conclude that the data did not reflect sufficient evidence to support the model.</p>
+<blockquote class="blockquote">
+<h3 id="example-income-versus-food-expenditure-revisited" class="anchored">Example: Income versus Food Expenditure revisited:</h3>
+<p>ANOVA table for testing <span class="math inline">\(\beta_1 = 0\)</span></p>
+</blockquote>
+<p>We can output the ANOVA table for a regression model using the command</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(income_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>This yields the following results.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Source of Variation</th>
+<th style="text-align: center;">df</th>
+<th style="text-align: center;">Sum of Squares</th>
+<th style="text-align: center;">Mean Square</th>
+<th style="text-align: center;">Computed F</th>
+<th style="text-align: center;">P(&gt;F)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(x\)</span></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">49.898</td>
+<td style="text-align: center;">49.898</td>
+<td style="text-align: center;">23.478</td>
+<td style="text-align: center;">0.001279</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Residuals</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">17.002</td>
+<td style="text-align: center;">2.125</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<p>Since the p-value <span class="math inline">\(0.001279 &lt; 0.05\)</span>, we conclude that the data reflect sufficient evidence to support the model.</p>
+</section>
+</section>
+<section id="multiple-comparison-procedure" class="level2">
+<h2 class="anchored" data-anchor-id="multiple-comparison-procedure">Multiple Comparison Procedure</h2>
+<p>We use one-way ANOVA to test for equality of means of <span class="math inline">\(k\)</span> different populations. The rejection of <span class="math inline">\(H_0\)</span> allows us only to conclude that the means are not equal.</p>
+<p>Sometimes we want to determine where the differences among means occur.</p>
+<p>There are several procedures that can be used to compare pairs of population means. We will see one such method: </p>
+<p>Suppose that ANOVA provides statistical evidence to {} <span class="math inline">\(H_0\)</span> of equal population means. Fisher’s least significant difference (LSD) procedure can be used to determine where the differences occur. We need to determine how large the difference between the sample means must be to reject <span class="math inline">\(H_0\)</span>. <span class="math display">\[\begin{align*}
+  H_0: \ \ &amp; \mu_i = \mu_j \\
+  H_1: \ \  &amp; \mu_i \neq \mu_j.
+\end{align*}\]</span> The test statistic is <span class="math display">\[
+\bar{Y}_i - \bar{Y}_j
+\]</span> and the observed value of the test statistic is <span class="math display">\[
+\bar{y}_i - \bar{y}_j.
+\]</span> The rejection rule at an <span class="math inline">\(\alpha\)</span> level of significance can be written as <span class="math display">\[
+\mbox{reject}\ H_0 \ \mbox{if} \ |\bar{y}_i - \bar{y}_j| &gt; LSD
+\]</span> where <span class="math display">\[
+  LSD = t_{n-k, \alpha/2}
+  \sqrt{MSW \times \left(\frac{1}{n_i} + \frac{1}{n_j} \right)}.
+\]</span> With <span class="math inline">\(k\)</span> different populations there are <span class="math inline">\(k(k - 1)/2\)</span> hypotheses to test.</p>
+<p>This procedure leaves us with the same problem we had in the beginning: if we perform many such <span class="math inline">\(t\)</span>-tests, the probability that at least one of the tests rejects <span class="math inline">\(H_0\)</span> even though it is true, can be very high. The more tests we conduct, the higher the probability of falsely rejecting at least one <span class="math inline">\(H_0\)</span>. For example, if <span class="math inline">\(k=5\)</span>, we have <span class="math inline">\(k(k-1)/2= 10\)</span> pairs to compare. If we perform <span class="math inline">\(10\)</span> <span class="math inline">\(t\)</span>-tests, each with an error rate of <span class="math inline">\(5\%\)</span>. The probability of rejecting at least one <span class="math inline">\(H_0\)</span> is <span class="math display">\[
+  1 - (0.95)^{10} = 43.13\%  \qquad (\mbox{too high})
+\]</span></p>
+<p>We can instead control the overall significance level, which is the probability of incorrectly rejecting at least one <span class="math inline">\(H_0\)</span>.</p>
+<p>Suppose we have <span class="math inline">\(h = k(k-1)/2\)</span> different <span class="math inline">\(H_0\)</span> with <span class="math inline">\(\alpha\)</span> overall significance level.</p>
+<p>If we test <span class="math inline">\(h\ H_0\)</span> hypotheses, each at the significance level <span class="math inline">\(\alpha/h\)</span>, then the overall significance level will be at most <span class="math inline">\(\alpha\)</span>.</p>
+<blockquote class="blockquote">
+<h3 id="example-calculus-1" class="anchored">Example: Calculus</h3>
+<p>For this problem, our ANOVA analysis has rejected the hypothesis that the the three means are the same. Which groups are responsible for this rejection?</p>
+</blockquote>
+<p>The LSD approach follows.</p>
+<p>By the previous calculation, we have <span class="math display">\[
+n_{CS} = n_{ES} = n_{PS} = 6,\ n= = 18, \ k= 3,\  MSW = 10/3.
+\]</span> Let the significance level <span class="math inline">\(\alpha = 0.05\)</span>. The number of pairs to compare can be calculated to be <span class="math inline">\(h = k(k-1)/2 = 3\)</span> pairs. The critical value for <span class="math inline">\(t_{n-k}\)</span> at the significance level <span class="math inline">\(\alpha/h = 0.0167\)</span> is <span class="math display">\[
+  t_{n-k, 0.0167/2} = t_{15, 0.00835} \approx 2.7.
+\]</span> Then we have <span class="math display">\[
+   LSD = t_{15, 0.00835} \times \sqrt{MSW (1/6+1/6)} = 2.8460.
+\]</span> Looking at each pair in turn: for CS and ES <span class="math display">\[
+  | \bar{x}_1 - \bar{x}_2 | = | 14 -12 | = 2 &lt; LSD,
+\]</span> for CS and PS, <span class="math display">\[
+| \bar{x}_1 - \bar{x}_3 | = | 14 -16 | = 2 &lt; LSD,
+\]</span> and for ES and PS <span class="math display">\[
+| \bar{x}_2 - \bar{x}_3 | = | 12-16 | = 4 &gt; LSD.
+\]</span> Therefore, we reject <span class="math inline">\(H_0: \ \mu_{ES} = \mu_{PS}\)</span> and we failed to reject <span class="math inline">\(\mu_{CS}=\mu_{ES}\)</span>. We also failed to reject <span class="math inline">\(\mu_{CS}=\mu_{PS}\)</span>. More sample data would be required to continue, Based on the data available, ANOVA rejects that the three groups share a same mean. The likely difference is caused by Group ES and Group PS.</p>
+<p>If we are comparing many populations, the significance level for the individual tests may become too small (i.e., <span class="math inline">\(\alpha/h\)</span> is too small) and so it becomes difficult to reject any of the individual hypotheses at all.</p>
+<p>Fisher’s LSD can also be used to construct a confidence interval of the difference between the means of two populations which is given as <span class="math display">\[
+(\bar{y_i} - \bar{y}_j) \pm LSD.
+\]</span> If the confidence interval includes zero we cannot reject the hypothesis that the two population means are equal.</p>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

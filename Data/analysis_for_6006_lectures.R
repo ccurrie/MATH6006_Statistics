@@ -391,3 +391,33 @@ ggplot(income_df, aes(x=`x`, y=`y`)) +
     y = "Food Expenditure"
   )
 
+income_model <- lm(y ~ x, data = income_df)
+summary(income_model)
+
+#Plot residuals
+income_df$residuals <- resid(income_model)
+
+ggplot(income_df, aes(x=`x`, y=`residuals`)) +
+  geom_point() +
+  labs(
+    title = "Residuals Plot for Income versus Food Expenditure",
+    x = "Income",
+    y = "Residuals"
+  )
+
+# Tomatoes example
+
+tomatoes_df <- data.frame(
+  Greenhouse = c("Greenhouse 1", "Greenhouse 1","Greenhouse 1","Greenhouse 1","Greenhouse 2","Greenhouse 2","Greenhouse 2","Greenhouse 2", "Greenhouse 3", "Greenhouse 3","Greenhouse 3","Greenhouse 3"),
+  mass = c(1.42, 1.64, 1.81, 1.53, 1.85, 1.74, 2.23, 2.18, 1.75, 1.31, 1.95, 1.59)
+  )
+
+# Draw a boxplot of these data
+ggplot(tomatoes_df, aes(Greenhouse, mass)) +
+  geom_boxplot(
+    fill = "tomato"
+  ) +
+  labs(
+    title = "Box Plot of Tomato Mass",
+    y = "mass (kg)"
+  ) 

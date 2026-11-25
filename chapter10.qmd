@@ -1,0 +1,418 @@
+---
+title: "ANOVA"
+format:
+  html:
+    toc: true
+    number-sections: false
+execute:
+  eval: false
+  echo: false
+  warning: false
+  error: false
+---
+
+
+ANOVA (Analysis of Variance) deals with comparing means of different populations. The term was introduced by Sir Ronald Fisher in 1918.
+
+
+## Motivating Example: Tomatoes ##
+
+> Example: Tomatoes
+> Mark, a gardener from Isle of Wight, is growing cherry tomatoes in three greenhouses.
+> In each greenhouse, Mark chooses four tomato plants at random and keeps records of the
+> total mass of tomatoes produced by each plant. The data (mass in kg) is summarised
+> below:
+
+| Greenhouse | Mass (kg)| | | |
+|:----:|:----:|:----:|:----:|:----:|
+| Greenhouse 1 | 1.42 | 1.64 | 1.81 | 1.53 |
+| Greenhouse 2 | 1.85 | 1.74 | 2.23 | 2.18 |
+| Greenhouse 3 | 1.75 | 1.31 | 1.95 | 1.59 |
+
+Suppose we want to test if there is any difference in the mean mass of tomatoes per plant for the three
+greenhouses.
+
+# Tomatoes example
+
+```{r, echo=TRUE, eval=FALSE}
+tomatoes_df <- data.frame(
+  Greenhouse = c("Greenhouse 1", "Greenhouse 1","Greenhouse 1","Greenhouse 1","Greenhouse 2","Greenhouse 2","Greenhouse 2","Greenhouse 2", "Greenhouse 3", "Greenhouse 3","Greenhouse 3","Greenhouse 3"),
+  mass = c(1.42, 1.64, 1.81, 1.53, 1.85, 1.74, 2.23, 2.18, 1.75, 1.31, 1.95, 1.59)
+  )
+
+# Draw a boxplot of these data
+ggplot(tomatoes_df, aes(Greenhouse, mass)) +
+  geom_boxplot(
+    fill = "tomato"
+  ) +
+  labs(
+    title = "Box Plot of Tomato Mass",
+    y = "mass (kg)"
+  ) 
+```
+
+![Box Plot of Tomato Mass by Greenhouse](Figures/tomato_box.png)
+
+The plot suggests that there may be differences between the greenhouses.
+
+Based on our work on hypothesis tests, we might consider carrying out pairwise tests at 5\% significance level for each pair of means. 
+
+* The probability to accept $\mu_1 = \mu_2$ is 0.95.
+* The probability to accept $\mu_2 = \mu_3$ is 0.95.
+
+Hence, the probability to accept both is $0.95 \times 0.95 \approx 0.90$, and the overall significance
+level is at least $10\%$. 
+
+This shows that there is a need for a sensible method to test equality of means from several different populations.
+The standard method is based on ANOVA. We consider just *one-way ANOVA* here, which analyses only one variable (or factor).
+
+Suppose the data are sampled from $k$ different populations and
+$$
+Y_{ij} = \mu_i + \epsilon_{ij} \ \ j = 1,2,...,n_i, \ i = 1,2,....,k\ \mbox{and} \ n = n_1 + ... + n_k,
+$$
+where
+ 
+* $Y_{ij}$ is the $j$-th observation from the $i$-th population,
+* $\mu_i$ denotes the mean of the $i$-th population,
+* $\epsilon_{ij} = Y_{ij} - \mu_i$ denotes the random difference between the two and we make the assumption that the $\epsilon_{ij}$ are i.i.d., $\epsilon_{ij} \sim N(0, \sigma^2)$.
+
+The ANOVA test is based on calculating two estimates for the variance $\sigma^2$.
+
+* *Variance between samples (also called mean square between samples or MSB)* gives an estimate of $\sigma^2$
+based on the variation between the means of samples taken from different populations. The MSB is small if the means of different samples are equal, and large if the
+        means are not equal.
+
+* *Variance within samples (mean square within samples (MSW) or MSE)* gives an estimate of $\sigma^2$ based on variations within the data of different samples.
+
+
+## The Comparison of Means ##
+
+The null hypothesis is the hypothesis of equality of $k$ means
+$$
+H_0: \ \ \mu_1 = \mu_2 = ... = \mu_k
+$$
+with the alternative hypothesis
+$$
+H_1:\ \ \mu_i \neq \mu_j, \ \mbox{for some $i$ and $j$}
+$$
+Notation:
+
+* $Y_{ij}$ denotes $j$th observations from the $i$th sample, $j = 1,2,...,n_i, \ i = 1,2,...,k$ and $n = n_1 + ... + n_k$
+* $Y_i = \sum^{n_i}_{j = 1}Y_{ij}$ is the total of all observations in the $i$th sample, $i = 1,2,...,k$
+* $\bar{Y_i} = \frac{Y_i}{n_i}$ is the mean of all observations in $i$th sample, $Y = \sum^k_{i=1}Y_i$ is total of all observations,
+* $\bar{Y} = \frac{Y}{n}$ is the overall mean (grand mean).
+
+Upper case letters denote random variables and lower case letters denote their observed
+values. A measure of total variability in a set of data is given by the sum of squared
+differences of the observations from their overall (grand) mean or the SST (total sum of squares).
+$$
+\text{SST} = \sum^k_{i=1}\sum^{n_i}_{j=1}(Y_{ij} -\bar{Y})^2
+$$
+The total variation can be split into two parts as SST = SSW + SSB, where
+$$
+SSW = \sum^k_{i=1}\sum^{n_i}_{j=1}(Y_{ij} -\bar{Y_i})^2, \qquad \mbox{(variation within groups)}
+$$
+and
+$$
+SSB = \sum^k_{i=1}n_i(\bar{Y}_i -\bar{Y})^2, \qquad \mbox{(variation between groups)}
+$$
+In some textbooks, $SSW$ is written as $SSE$ (Sum of Squared Error).
+
+### Mean Squares Between Groups (MSB) ###
+$$
+MSB = \frac{SSB}{k-1}
+$$
+where $k - 1$ is the number of degree of freedom for the between groups estimate of variance. The variance between samples, MSB, is an estimator of $\sigma^2$ based on the variation among
+the means of samples taken from different populations. If $H_0$ is false, MSB is big.
+
+### Mean Squares Within Groups (MSW) ###
+$$
+MSW = \frac{SSW}{n-k}
+$$
+where $n - k$ is the number of degree of freedom for the within groups estimate of variance.
+
+The variance within samples, MSW, is an estimator of $\sigma^2$ based on the variation within
+the data of different samples. It is not affected by the truth of $H_0$.
+
+### Test Statistic ###
+
+The test statistic that is used to test for equal means is the F-statistic
+$$
+F = \frac{MSB}{MSW} \sim F(k-1, n-k).
+$$
+Big values of $F$ suggests that the means are not equal.
+
+### The hypothesis testing procedure ###
+|Source of Variation | d.f. |  Sum of Squares | Mean Square | F value |
+|:----:|:----:|:----:|:----:|:----:|
+| Between Groups | $k - 1$  | SSB | $MSB = \frac{SSB}{k-1}$ | $f = \frac{MSB}{MSW}$ |
+| Within Groups | $n - k$ | SSW | $MSW = \frac{SSW}{n-k}$ | |
+| Total  | $n - 1$ | SST |  | |
+
+Test the hypothesis at $\alpha$ (for example $0.05$) level of significance.
+$$
+H_0: \mu_1 = \mu_2 = ... = \mu_k
+$$
+against
+$$
+H_1: \mu_i \neq \mu_j, \ \mbox{for some $i$ and $j$}
+$$
+*Determine the critical region:*  Using the statistical tables find the critical value
+$$
+F_{0.05}(k-1, n-k) = f_0,
+$$
+with $k - 1$ degrees of freedom for numerator and $n - k$ degrees of freedom for denominator.
+
+*Calculate observed value:$
+$$
+f = \frac{MSB}{MSW}.
+$$
+*Decision:$
+
+* Critical value approach: If $f > f_0$ reject $H_0$.
+ * $p$-value approach: Calculate \texttt{p-value} = P($F > f$).
+   If $\texttt{p-value} < \alpha$, reject $H_0$.
+
+## ANOVA Table ##
+
+The results of ANOVA are usually presented in an ANOVA table.
+We use an example to illustrate the steps of building an ANOVA table by hand,
+followed by an ANOVA table produced by R.
+
+> ### Example: Calculus ###
+> The Centre of Mathematical Education at a university would like to test if the basic calculus was being successfully delivered across science faculties: 
+> Computer Sciences (CS), Engineering Sciences (EC) and Physical Sciences (PC).
+> $6$ standard Calculus tests were randomly picked from each faculty and
+> the number of questions correctly answered are in the following table.
+> Is there a significant difference between the three faculties in their performance of the calculus tests.	
+
+|Faculties  |  |  |  |  |  |  |
+|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
+|CS   | 11 | 14 | 16 | 17 | 14 | 12 |
+ES   | 10 | 11 | 13 | 13 | 12 | 13 |
+PS   | 17 | 16 | 13 | 15 | 18 | 17 |
+
+
+We begin by calculating the means: $\bar{x}_{CS} = 14$, $\bar{x}_{ES} = 12$, $\bar{x}_{PS} = 16$ and the overall (grand) mean 
+$$
+  \bar{x} = (6 \times 14 + 6 \times 12 + 6 \times 16)/18 = 14.
+$$
+
+We then calculate the variation between samples and SSB. The sum of squares between samples is
+$$
+  SSB = n_{CS} (\bar{x}_{CS} - \bar{x})^2 + n_{ES} (\bar{x}_{ES} - \bar{x})^2
+      +   n_{PS} (\bar{x}_{PS} - \bar{x})^2
+       = 6 \times 0 + 6 \times 4 + 6 \times 4 = 48.
+$$
+
+Next we calculate the variation within samples and SSW
+
+For CS:
+\begin{align*}
+& \sum_{i=1}^6 (x_i - \bar{x}_{CS})^2  \\
+ &= (11 -14)^2 + (14-14)^2 + (16-14)^2 + (17-14)^2 + (14-14)^2 + (12-14)^2 \\
+&=  9 + 0 + 4 + 9 +0 + 4  = 26.
+\end{align*} 
+
+For ES:
+\begin{align*}
+	& \sum_{i=1}^6 (x_i - \bar{x}_{ES})^2 \\
+	&= (10-12)^2 + (11-12)^2 + (13-12)^2 + (13-12)^2 + (12-12)^2 + (13-12)^2 \\
+	&= 4 + 1 + 1 + 1 + 0 + 1 = 8.
+\end{align*}
+
+For PS:
+\begin{align*}
+	& \sum_{i=1}^6 (x_i - \bar{x}_{PS})^2 \\
+	&= (17-16)^2 + (16-16)^2 + (13-16)^2 + (15-16)^2 + (18-16)^2 + (17-16)^2 \\
+	&= 1+0+9+1+4+1 = 16.\\
+	& \mbox{Thus the sum of squares within samples is}\ SSW = 26 +8+16 = 50.
+\end{align*}
+
+Next, we find the ANOVA table
+
+| Source of variation | Sum of Squares | Degree of freedom | Mean Square |
+|:----:|:----:|:----:|:----:|
+| Between | $48$ | $k-1=2$ | $MSB = SSB/(k-1) = 48/2 = 24$ |
+| Within  | $50$ | $N-k = 18-3 = 15$ | $MSW = SSW/(N-k) = 50/15 = 3.33$ |
+| Total   | SST = 98 | $N-1=17$ | | 	
+
+Finally, we caalculate the $F$ statistic and conduct hypothesis test
+$$
+  F = \frac{MSB}{MSW} = \frac{24}{10/3} = 7.2.
+$$
+Hypothesis:
+\begin{align*}
+	H_0: && \mu_1 = \mu_2 = \mu_3 \\
+	H_1: && \mu_i \not= \mu_j \ \ \mbox{for some} \ i, j.
+\end{align*}   
+Significance level: $ \alpha = 0.05$.
+
+Critical value of test statistic $F_\alpha=3.68$ (with $\nu_1 =2$, $\nu_2 =15$ df)
+ 
+$F > F_\alpha$, therefore, reject $H_0$.
+
+
+The R Output: 
+```{r, echo=TRUE, eval=FALSE}
+calculus_aov <- aov(calculus_df$marks ~ factor(calculus_df$subject))
+summary(calculus_aov)
+```
+
+![R Output for Calculus Example](Figures/ANOVA_calculus.png)
+
+## ANOVA Approach in Linear Regression ##
+
+Often the problem of analyzing the quality of estimated line is handled by an *analysis
+of variance* approach: a procedure in which the total variation in dependent variable
+is subdivided into two components: SST = SSR + SSE i.e.
+$$
+\sum^n_{i=1}(y_i-\bar{y})^2 = \sum^n_{i=1}(\hat{y}_i-\bar{y})^2 + \sum^n_{i=1}(y_i-\hat{y}_i)^2.
+$$
+The regression sum of squares, SSR, reflects the amount of variation in the $y$-values
+explained by the model, in this case a straight line.
+
+The second component, the error sum of squares, SSE, reflects variation about the
+regression line.
+
+Suppose we are testing
+\begin{align*}
+  H_0:\ \ & \beta_1 = 0 \\
+  H_1:\ \ & \beta \neq 0.
+\end{align*}
+The $H_0$ says that the variation in $y$ is independent of $x$. It can be shown that $SSR$ and
+$SSE/(n - 2)$ are $\chi^2$ variables with $1$ and $n-2$ degrees of freedom, respectively. To test
+the hypothesis we compute
+$$
+f = \frac{SSR/1}{SSE/(n-2)} = \frac{SSR}{s^2}
+$$
+and reject $H_0$ at the $\alpha$ level of significance when $f > f_\alpha(1, n - 2)$. The computations
+are usually summarized in an ANOVA table.
+
+### ANOVA table for testing $\beta_1 = 0$ ###
+
+|Source of Variation | df | Sum of Squares | Mean Square | Computed F |
+|:---:|:---:|:---:|:---:|:---:|
+| Regression | $1$   | SSR  | SSR | $SSR/s^2$ |
+| Error      | $n-2$ | SSE  |  $s^2 = \frac{SSE}{n-2}$ | |
+| Total      | $n-1$ | SST  | | |
+
+If the computed $f$ value is in the acceptance region, $f< f_{\alpha}(1, n-2)$,
+we conclude that the data did not reflect sufficient evidence to support the model.
+
+> ### Example: Income versus Food Expenditure revisited: 
+> ANOVA table for testing $\beta_1 = 0$
+
+We can output the ANOVA table for a regression model using the command 
+```{r, echo=TRUE, eval=FALSE}
+anova(income_model)
+```
+This yields the following results.
+
+| Source of Variation | df | Sum of Squares | Mean Square | Computed F | P(>F) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| $x$ | 1 | 49.898 | 49.898 | 23.478 | 0.001279 |
+| Residuals | 8 | 17.002 |  2.125 |  |
+
+Since the p-value $0.001279 < 0.05$, we conclude that the data reflect sufficient evidence to support the model.
+
+## Multiple Comparison Procedure ##
+
+We use one-way ANOVA to test for equality of means of $k$ different populations. The rejection
+of $H_0$ allows us only to conclude that the means are not equal.
+
+Sometimes we want to determine where the differences among means occur.
+
+There are several procedures that can be used to compare pairs of population means. We will
+see one such method: \bf Fisher's Least significant difference (LSD).
+
+Suppose that ANOVA provides statistical evidence to {\bf reject} $H_0$ of equal population means.
+Fisher's least significant difference (LSD) procedure can be used to determine where the
+differences occur.
+We need to determine how large the difference between the sample means must be to reject $H_0$.
+\begin{align*}
+  H_0: \ \ & \mu_i = \mu_j \\
+  H_1: \ \  & \mu_i \neq \mu_j.
+\end{align*}
+The test statistic is
+$$
+\bar{Y}_i - \bar{Y}_j
+$$
+and the observed value of the test statistic is
+$$
+\bar{y}_i - \bar{y}_j.
+$$
+The rejection rule at an $\alpha$ level of significance can be written as
+$$
+\mbox{reject}\ H_0 \ \mbox{if} \ |\bar{y}_i - \bar{y}_j| > LSD
+$$
+where
+$$
+  LSD = t_{n-k, \alpha/2} 
+  \sqrt{MSW \times \left(\frac{1}{n_i} + \frac{1}{n_j} \right)}.
+$$
+With $k$ different populations there are $k(k - 1)/2$ hypotheses to test.
+
+This procedure leaves us with the same problem we had in the beginning: if we perform
+many such $t$-tests, the probability that at least one of the tests rejects $H_0$ even though it
+is true, can be very high. The more tests we conduct, the higher the probability of falsely
+rejecting at least one $H_0$. For  example, if $k=5$, we have $k(k-1)/2= 10$ pairs
+to compare. If we perform $10$ $t$-tests, each with an error rate  of $5\%$. 
+The probability of rejecting at least one $H_0$ is
+$$
+  1 - (0.95)^{10} = 43.13\%  \qquad (\mbox{too high})
+$$
+
+We can instead control the overall significance level, which is the probability of incorrectly rejecting
+at least one $H_0$.
+
+Suppose we have $h = k(k-1)/2$ different $H_0$ with $\alpha$ overall significance level.
+
+If we test $h\ H_0$ hypotheses, each at the significance level
+$\alpha/h$, then the overall significance level will be at most $\alpha$.
+
+> ### Example: Calculus ###
+> For this problem, our ANOVA analysis has rejected the hypothesis that the the three means are the same. Which groups are responsible for this rejection?
+
+The LSD approach follows.
+
+By the previous calculation, we have
+$$
+ n_{CS} = n_{ES} = n_{PS} = 6,\ n= = 18, \ k= 3,\  MSW = 10/3.
+$$
+Let the significance level $\alpha = 0.05$. The number of pairs to compare can be calculated to be $h = k(k-1)/2 = 3$ pairs.
+ The critical value for $t_{n-k}$ at the significance level $\alpha/h = 0.0167$ is
+$$
+  t_{n-k, 0.0167/2} = t_{15, 0.00835} \approx 2.7.
+$$
+Then we have
+$$
+   LSD = t_{15, 0.00835} \times \sqrt{MSW (1/6+1/6)} = 2.8460.
+$$
+Looking at each pair in turn: for CS and ES
+$$
+  | \bar{x}_1 - \bar{x}_2 | = | 14 -12 | = 2 < LSD,
+$$
+for CS and PS,
+$$
+| \bar{x}_1 - \bar{x}_3 | = | 14 -16 | = 2 < LSD,
+$$
+and for ES and PS
+$$
+| \bar{x}_2 - \bar{x}_3 | = | 12-16 | = 4 > LSD.
+$$
+Therefore, we reject $H_0: \ \mu_{ES} = \mu_{PS}$ and we failed to reject $\mu_{CS}=\mu_{ES}$.
+We also failed to reject $\mu_{CS}=\mu_{PS}$. More sample data would be required to continue,
+Based on the data available, ANOVA rejects that the three groups share a same mean. The likely difference is caused by Group ES and Group PS.
+
+If we are comparing many populations, the significance level for the individual
+tests may become too small (i.e., $\alpha/h$ is too small) and so it becomes difficult to reject any of the
+individual hypotheses at all.
+
+Fisher's LSD can also be used to construct a confidence interval of the difference
+between the means of two populations which is given as
+$$
+(\bar{y_i} - \bar{y}_j) \pm LSD.
+$$
+If the confidence interval includes zero we cannot reject the hypothesis that the two population means are equal.
+

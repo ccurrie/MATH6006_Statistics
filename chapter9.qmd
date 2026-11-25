@@ -387,7 +387,7 @@ and the random variable $t_{n-2}$ follows a Student's $t$ distribution with $(n-
 income_df <- data.frame(x = c( 35, 49, 21, 39, 15, 28, 25, 21, 15, 15), 
                         y = c( 9, 15, 7, 11, 5, 8, 9, 10, 7, 8))
 
-#Draw scatterplot`
+# Draw scatterplot
 ggplot(income_df, aes(x=`x`, y=`y`)) +
   geom_point()  +
   geom_smooth(method = "lm", se = TRUE) +
