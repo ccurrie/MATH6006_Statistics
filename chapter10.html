@@ -339,7 +339,7 @@ f = \frac{MSB}{MSW}.
 <p>The results of ANOVA are usually presented in an ANOVA table. We use an example to illustrate the steps of building an ANOVA table by hand, followed by an ANOVA table produced by R.</p>
 <blockquote class="blockquote">
 <h3 id="example-calculus" class="anchored">Example: Calculus</h3>
-<p>The Centre of Mathematical Education at a university would like to test if the basic calculus was being successfully delivered across science faculties: Computer Sciences (CS), Engineering Sciences (EC) and Physical Sciences (PC). <span class="math inline">\(6\)</span> standard Calculus tests were randomly picked from each faculty and the number of questions correctly answered are in the following table. Is there a significant difference between the three faculties in their performance of the calculus tests.</p>
+<p>The Centre of Mathematical Education at a university would like to test if the basic calculus was being successfully delivered across science faculties: Computer Sciences (CS), Engineering Sciences (EC) and Physical Sciences (PC). <span class="math inline">\(6\)</span> standard Calculus tests were randomly picked from each faculty and the number of questions correctly answered are in the following table. Is there a significant difference between the three faculties in their performance on the calculus tests.</p>
 </blockquote>
 <table class="caption-top table">
 <thead>
@@ -569,8 +569,8 @@ f = \frac{SSR/1}{SSE/(n-2)} = \frac{SSR}{s^2}
 <h2 class="anchored" data-anchor-id="multiple-comparison-procedure">Multiple Comparison Procedure</h2>
 <p>We use one-way ANOVA to test for equality of means of <span class="math inline">\(k\)</span> different populations. The rejection of <span class="math inline">\(H_0\)</span> allows us only to conclude that the means are not equal.</p>
 <p>Sometimes we want to determine where the differences among means occur.</p>
-<p>There are several procedures that can be used to compare pairs of population means. We will see one such method: </p>
-<p>Suppose that ANOVA provides statistical evidence to {} <span class="math inline">\(H_0\)</span> of equal population means. Fisher’s least significant difference (LSD) procedure can be used to determine where the differences occur. We need to determine how large the difference between the sample means must be to reject <span class="math inline">\(H_0\)</span>. <span class="math display">\[\begin{align*}
+<p>There are several procedures that can be used to compare pairs of population means. We will see one such method: Fisher’s Least significant difference (LSD).</p>
+<p>Suppose that ANOVA provides statistical evidence to reject <span class="math inline">\(H_0\)</span> of equal population means. Fisher’s least significant difference (LSD) procedure can be used to determine where the differences occur. We need to determine how large the difference between the sample means must be to reject <span class="math inline">\(H_0\)</span>. <span class="math display">\[\begin{align*}
   H_0: \ \ &amp; \mu_i = \mu_j \\
   H_1: \ \  &amp; \mu_i \neq \mu_j.
 \end{align*}\]</span> The test statistic is <span class="math display">\[

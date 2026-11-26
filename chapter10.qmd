@@ -184,7 +184,7 @@ followed by an ANOVA table produced by R.
 > Computer Sciences (CS), Engineering Sciences (EC) and Physical Sciences (PC).
 > $6$ standard Calculus tests were randomly picked from each faculty and
 > the number of questions correctly answered are in the following table.
-> Is there a significant difference between the three faculties in their performance of the calculus tests.	
+> Is there a significant difference between the three faculties in their performance on the calculus tests.	
 
 |Faculties  |  |  |  |  |  |  |
 |:----:|:----:|:----:|:----:|:----:|:----:|:----:|
@@ -324,9 +324,9 @@ of $H_0$ allows us only to conclude that the means are not equal.
 Sometimes we want to determine where the differences among means occur.
 
 There are several procedures that can be used to compare pairs of population means. We will
-see one such method: \bf Fisher's Least significant difference (LSD).
+see one such method:  Fisher's Least significant difference (LSD).
 
-Suppose that ANOVA provides statistical evidence to {\bf reject} $H_0$ of equal population means.
+Suppose that ANOVA provides statistical evidence to reject $H_0$ of equal population means.
 Fisher's least significant difference (LSD) procedure can be used to determine where the
 differences occur.
 We need to determine how large the difference between the sample means must be to reject $H_0$.
