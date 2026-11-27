@@ -32,7 +32,7 @@ ANOVA (Analysis of Variance) deals with comparing means of different populations
 Suppose we want to test if there is any difference in the mean mass of tomatoes per plant for the three
 greenhouses.
 
-# Tomatoes example
+### Tomatoes example ###
 
 ```{r, echo=TRUE, eval=FALSE}
 tomatoes_df <- data.frame(
@@ -416,3 +416,39 @@ $$
 $$
 If the confidence interval includes zero we cannot reject the hypothesis that the two population means are equal.
 
+## QQ Plot ##
+A QQ plot maps data to model estimates to determine whether the data fit the assumed distribution. It provides a \textcolor{blue}{visual check}.\vspace{2em}
+
+Constructing a QQ plot:
+
+* Sort sample data from smallest to largest.
+* Pair each sorted value with its matching quantile from the reference distribution (e.g. quantiles of a normal distribution).
+* Plot pairs as a scatter plot against a reference line.
+    
+Common applications include checking regression residuals, validating model assumptions, and comparing two samples.
+
+We can interpret a QQ plot using the following guide.
+        
+* *Straight line*: Data matches the reference distribution shape (linear scaling shifts slope/intercept).
+* *S-shape / curved ends*: Heavy or light tails (extreme values differ from expected).
+* *Single-direction curve*: Skewed distribution (e.g., bending up on the right for right skew).
+* *Isolated points or jumps*: Outliers, discrete steps, or separate groups/modes.
+
+> ### Example: Income vs Food Expenditure (Revisited) ###
+> We go back to the income versus food expenditure example and find a QQ plot for the residuals.
+
+```{r, echo=TRUE, eval=FALSE}
+# Find QQ plot of residuals
+
+ggplot(income_df, aes(sample = `residuals`)) +
+  stat_qq() + stat_qq_line() + 
+  labs(
+    title = "QQ Plot for Income versus Food Expenditure",
+    x = "Theoretical Quantiles",
+    y = "Sample Quantiles"
+  )
+```
+
+![QQ Plot for Income versus Food Example](Figures/QQPlot_Income_vs_Food_Residuals.png)
+
+This shows a straight line relationship, suggesting the residuals are normally distributed.

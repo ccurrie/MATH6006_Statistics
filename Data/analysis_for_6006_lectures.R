@@ -393,6 +393,7 @@ ggplot(income_df, aes(x=`x`, y=`y`)) +
 
 income_model <- lm(y ~ x, data = income_df)
 summary(income_model)
+anova(income_model)
 
 #Plot residuals
 income_df$residuals <- resid(income_model)
@@ -421,3 +422,26 @@ ggplot(tomatoes_df, aes(Greenhouse, mass)) +
     title = "Box Plot of Tomato Mass",
     y = "mass (kg)"
   ) 
+
+# Calculus Example
+
+calculus_df <- data.frame(
+  subject = c("CS", "CS","CS","CS","CS","CS","ES","ES","ES","ES","ES","ES","PS","PS","PS","PS","PS","PS"),
+  marks = c(11, 14, 16, 17, 14, 12, 10, 11, 13, 13, 12, 13, 17, 16, 13, 15, 18, 17)
+  )
+
+calculus_aov <- aov(calculus_df$marks ~ factor(calculus_df$subject))
+summary(calculus_aov)
+
+# Age/Height Example
+
+age_height_df <- data.frame(
+  age = c(18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29),
+  height = c(76.1, 77.0, 78.1, 78.2, 78.8, 79.7, 79.9, 81.1, 81.2, 81.8, 82.8, 83.5)
+)
+
+age_height_model <- lm(height ~ age, data = age_height_df)
+summary(age_height_model)
+
+age_height_anova <- anova(age_height_model)
+

@@ -108,9 +108,10 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#motivating-example-tomatoes" id="toc-motivating-example-tomatoes" class="nav-link active" data-scroll-target="#motivating-example-tomatoes">Motivating Example: Tomatoes</a></li>
-  <li><a href="#tomatoes-example" id="toc-tomatoes-example" class="nav-link" data-scroll-target="#tomatoes-example">Tomatoes example</a>
+  <li><a href="#motivating-example-tomatoes" id="toc-motivating-example-tomatoes" class="nav-link active" data-scroll-target="#motivating-example-tomatoes">Motivating Example: Tomatoes</a>
   <ul class="collapse">
+  <li><a href="#tomatoes-example" id="toc-tomatoes-example" class="nav-link" data-scroll-target="#tomatoes-example">Tomatoes example</a></li>
+  </ul></li>
   <li><a href="#the-comparison-of-means" id="toc-the-comparison-of-means" class="nav-link" data-scroll-target="#the-comparison-of-means">The Comparison of Means</a>
   <ul class="collapse">
   <li><a href="#mean-squares-between-groups-msb" id="toc-mean-squares-between-groups-msb" class="nav-link" data-scroll-target="#mean-squares-between-groups-msb">Mean Squares Between Groups (MSB)</a></li>
@@ -124,7 +125,7 @@ window.Quarto = {
   <li><a href="#anova-table-for-testing-beta_1-0" id="toc-anova-table-for-testing-beta_1-0" class="nav-link" data-scroll-target="#anova-table-for-testing-beta_1-0">ANOVA table for testing <span class="math inline">\(\beta_1 = 0\)</span></a></li>
   </ul></li>
   <li><a href="#multiple-comparison-procedure" id="toc-multiple-comparison-procedure" class="nav-link" data-scroll-target="#multiple-comparison-procedure">Multiple Comparison Procedure</a></li>
-  </ul></li>
+  <li><a href="#qq-plot" id="toc-qq-plot" class="nav-link" data-scroll-target="#qq-plot">QQ Plot</a></li>
   </ul>
 </nav>
 </div>
@@ -190,9 +191,8 @@ window.Quarto = {
 </tbody>
 </table>
 <p>Suppose we want to test if there is any difference in the mean mass of tomatoes per plant for the three greenhouses.</p>
-</section>
-<section id="tomatoes-example" class="level1">
-<h1>Tomatoes example</h1>
+<section id="tomatoes-example" class="level3">
+<h3 class="anchored" data-anchor-id="tomatoes-example">Tomatoes example</h3>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>tomatoes_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Greenhouse =</span> <span class="fu">c</span>(<span class="st">"Greenhouse 1"</span>, <span class="st">"Greenhouse 1"</span>,<span class="st">"Greenhouse 1"</span>,<span class="st">"Greenhouse 1"</span>,<span class="st">"Greenhouse 2"</span>,<span class="st">"Greenhouse 2"</span>,<span class="st">"Greenhouse 2"</span>,<span class="st">"Greenhouse 2"</span>, <span class="st">"Greenhouse 3"</span>, <span class="st">"Greenhouse 3"</span>,<span class="st">"Greenhouse 3"</span>,<span class="st">"Greenhouse 3"</span>),</span>
@@ -236,6 +236,8 @@ Y_{ij} = \mu_i + \epsilon_{ij} \ \ j = 1,2,...,n_i, \ i = 1,2,....,k\ \mbox{and}
 <li><p><em>Variance between samples (also called mean square between samples or MSB)</em> gives an estimate of <span class="math inline">\(\sigma^2\)</span> based on the variation between the means of samples taken from different populations. The MSB is small if the means of different samples are equal, and large if the means are not equal.</p></li>
 <li><p><em>Variance within samples (mean square within samples (MSW) or MSE)</em> gives an estimate of <span class="math inline">\(\sigma^2\)</span> based on variations within the data of different samples.</p></li>
 </ul>
+</section>
+</section>
 <section id="the-comparison-of-means" class="level2">
 <h2 class="anchored" data-anchor-id="the-comparison-of-means">The Comparison of Means</h2>
 <p>The null hypothesis is the hypothesis of equality of <span class="math inline">\(k\)</span> means <span class="math display">\[
@@ -612,6 +614,45 @@ n_{CS} = n_{ES} = n_{PS} = 6,\ n= = 18, \ k= 3,\  MSW = 10/3.
 (\bar{y_i} - \bar{y}_j) \pm LSD.
 \]</span> If the confidence interval includes zero we cannot reject the hypothesis that the two population means are equal.</p>
 </section>
+<section id="qq-plot" class="level2">
+<h2 class="anchored" data-anchor-id="qq-plot">QQ Plot</h2>
+<p>A QQ plot maps data to model estimates to determine whether the data fit the assumed distribution. It provides a .</p>
+<p>Constructing a QQ plot:</p>
+<ul>
+<li>Sort sample data from smallest to largest.</li>
+<li>Pair each sorted value with its matching quantile from the reference distribution (e.g.&nbsp;quantiles of a normal distribution).</li>
+<li>Plot pairs as a scatter plot against a reference line.</li>
+</ul>
+<p>Common applications include checking regression residuals, validating model assumptions, and comparing two samples.</p>
+<p>We can interpret a QQ plot using the following guide.</p>
+<ul>
+<li><em>Straight line</em>: Data matches the reference distribution shape (linear scaling shifts slope/intercept).</li>
+<li><em>S-shape / curved ends</em>: Heavy or light tails (extreme values differ from expected).</li>
+<li><em>Single-direction curve</em>: Skewed distribution (e.g., bending up on the right for right skew).</li>
+<li><em>Isolated points or jumps</em>: Outliers, discrete steps, or separate groups/modes.</li>
+</ul>
+<blockquote class="blockquote">
+<h3 id="example-income-vs-food-expenditure-revisited" class="anchored">Example: Income vs Food Expenditure (Revisited)</h3>
+<p>We go back to the income versus food expenditure example and find a QQ plot for the residuals.</p>
+</blockquote>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Find QQ plot of residuals</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(income_df, <span class="fu">aes</span>(<span class="at">sample =</span> <span class="st">`</span><span class="at">residuals</span><span class="st">`</span>)) <span class="sc">+</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>() <span class="sc">+</span> <span class="fu">stat_qq_line</span>() <span class="sc">+</span> </span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"QQ Plot for Income versus Food Expenditure"</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Theoretical Quantiles"</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Sample Quantiles"</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Figures/QQPlot_Income_vs_Food_Residuals.png" class="img-fluid figure-img"></p>
+<figcaption>QQ Plot for Income versus Food Example</figcaption>
+</figure>
+</div>
+<p>This shows a straight line relationship, suggesting the residuals are normally distributed.</p>
 </section>
 
 </main>
